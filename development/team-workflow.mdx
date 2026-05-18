@@ -1,0 +1,101 @@
+---
+title: 'Git Branching and PR Workflow for LogiMath'
+description: 'How the LogiMath team uses feature branches, conventional commit messages, and pull requests to collaborate on code and trigger production deploys safely.'
+---
+
+LogiMath follows a feature-branch workflow: every change — whether a bug fix, new screen, or API endpoint — lives on its own branch until it is reviewed and merged to `main`. Merging to `main` triggers an automatic deployment to Render, so the branch model doubles as the release gate for production.
+
+## Feature branch workflow
+
+<Steps>
+  <Step title="Clone the repository and create a feature branch">
+    Start by cloning the repo and immediately branching off `main`:
+
+    ```bash
+    git clone https://github.com/whitiue/logiMathApp.git LogiMath
+    cd LogiMath
+    git checkout -b feature/my-feature
+    ```
+
+    Use a descriptive branch name that reflects the work: `feature/quiz-score-fix`, `feature/login-screen`, `fix/db-connection-timeout`. Avoid generic names like `feature/update` or `my-branch`.
+  </Step>
+
+  <Step title="Start services with Docker Compose">
+    With your branch checked out, bring up the full stack:
+
+    ```bash
+    docker-compose up --build
+    ```
+
+    The backend starts at `http://localhost:8000` and PostgreSQL at `localhost:5432`. Keep this terminal open while you work.
+  </Step>
+
+  <Step title="Make your changes">
+    Edit files under `src/BackEnd/` for backend changes — the running container picks up Python changes via `uvicorn --reload`. For frontend changes in `src/FrontEnd/`, run the Flet app directly on your host machine (`python mainApp.py` in a separate terminal) since there is no frontend Docker service.
+
+    <Tip>
+      Check `docker-compose logs backend` in a separate terminal if the backend does not reflect your changes. A Python syntax error will prevent the reload.
+    </Tip>
+  </Step>
+
+  <Step title="Commit using conventional commits format">
+    LogiMath uses [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages. The format is:
+
+    ```
+    <type>: <short summary>
+
+    <optional body with bullet points>
+    ```
+
+    Common types:
+
+    | Type | When to use |
+    | ---- | ----------- |
+    | `feat` | A new feature or user-visible behaviour |
+    | `fix` | A bug fix |
+    | `refactor` | Code change that neither fixes a bug nor adds a feature |
+    | `docs` | Documentation changes only |
+    | `test` | Adding or updating tests |
+    | `chore` | Dependency updates, config changes, tooling |
+
+    **Good commit message:**
+
+    ```bash
+    git commit -m "feat: agregar validación en quiz submit
+
+    - Validar que todas las respuestas estén presentes
+    - Calcular puntaje correctamente
+    - Retornar detalles en response"
+    ```
+
+    **Bad commit message:**
+
+    ```bash
+    git commit -m "stuff"
+    ```
+
+    Follow the **atomic commits** principle: one commit = one logical change. A commit should be independently testable and reversible without touching unrelated code. Never bundle a bug fix and a new feature in the same commit.
+  </Step>
+
+  <Step title="Push your branch and open a Pull Request">
+    ```bash
+    git push origin feature/my-feature
+    ```
+
+    Then open a Pull Request on GitHub against `main`. Include in the PR description:
+
+    - What the change does and why
+    - How to test it locally
+    - Any environment variable additions or schema changes
+
+    At least one other team member must review and approve before merging.
+  </Step>
+
+  <Step title="Merge to main — Render deploys automatically">
+    Once the PR is approved, merge it to `main`. Render detects the push, builds the Docker image, and deploys the updated backend. Monitor the deployment in the Render dashboard.
+
+    <Warning>
+      Do not push directly to `main`. All changes must go through a Pull Request so that the team has visibility and the deployment pipeline is triggered only from reviewed code.
+    </Warning>
+  </Step>
+</Steps>

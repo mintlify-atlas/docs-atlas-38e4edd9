@@ -1,0 +1,59 @@
+---
+title: "Quizzes API — data model and status"
+description: "Reference for the LogiMath Quiz data model covering id, title, subject, difficulty, and created_at, plus notes on current backend implementation status."
+---
+
+Quizzes are the core content unit in LogiMath. Each quiz belongs to a subject area, carries a difficulty rating, and contains one or more questions. The `quizzes` table is fully defined in the database layer, and the frontend `api_services.py` module calls `GET /quizzes` to load the quiz list — however, **this endpoint is not currently implemented in `mainApi.py`**. The backend only defines question-scoped routes under `/quizzes/{quiz_id}/questions`. This page documents the data model and the current state of the implementation accurately.
+
+## Implementation status
+
+<Warning>
+  `GET /quizzes` and `POST /quizzes` are **not implemented** in the backend (`mainApi.py`). The frontend calls `GET /quizzes` via `api_services.py`, but the server will return a `404 Not Found` response until these routes are added. Only question endpoints under `/quizzes/{quiz_id}/questions` are currently active.
+</Warning>
+
+The following routes exist in `mainApi.py` that relate to quizzes:
+
+| Method | Path | Status |
+|--------|------|--------|
+| `GET` | `/quizzes` | Not implemented |
+| `POST` | `/quizzes` | Not implemented |
+| `GET` | `/quizzes/{quiz_id}/questions` | Implemented — see [Questions](/api/questions) |
+| `POST` | `/quizzes/{quiz_id}/questions` | Implemented — see [Questions](/api/questions) |
+
+## Quiz data model
+
+The `Quiz` SQLAlchemy model is defined in `models.py` and maps to the `quizzes` table. The `QuizResponse` Pydantic schema (defined in `mainApi.py`) exposes the following fields:
+
+<ResponseField name="id" type="integer" required>
+  Auto-incremented primary key.
+</ResponseField>
+
+<ResponseField name="title" type="string" required>
+  Human-readable title for the quiz (e.g., "Introduction to Logic").
+</ResponseField>
+
+<ResponseField name="subject" type="string" required>
+  Subject category the quiz belongs to. See supported values below.
+</ResponseField>
+
+<ResponseField name="difficulty" type="string" required>
+  Difficulty level used to categorize quizzes for learners.
+</ResponseField>
+
+<ResponseField name="created_at" type="datetime">
+  ISO 8601 timestamp set automatically when the record is created. Stored in the database but not included in `QuizResponse`.
+</ResponseField>
+
+### Supported subjects
+
+The LogiMath platform supports the following subject values for quizzes:
+
+- Logic
+- Mathematics
+- Physics
+- Chemistry
+- Programming
+
+<Note>
+  The `subject` and `difficulty` fields are free-form strings in the current schema — there is no enum constraint enforced at the database level. The values above reflect the subjects supported by the frontend application.
+</Note>

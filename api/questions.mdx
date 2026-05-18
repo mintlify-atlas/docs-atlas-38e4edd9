@@ -1,0 +1,111 @@
+---
+title: "Questions API — manage quiz questions"
+description: "Reference for GET and POST /quizzes/{quiz_id}/questions: list all questions for a quiz or create a new one with text, answer, and difficulty."
+---
+
+The Questions API lets you read and add questions scoped to a specific quiz. Both endpoints require a `quiz_id` path parameter that identifies which quiz the questions belong to. Each question stores the question text, the correct answer, and a difficulty label. The `QuestionResponse` schema returns `id`, `question_text`, and `correct_answer` — the `quiz_id` and `difficulty` are stored in the database but not included in API responses.
+
+---
+
+## GET /quizzes/{quiz_id}/questions
+
+Returns all questions associated with the specified quiz.
+
+### Path parameters
+
+<ParamField path="quiz_id" type="integer" required>
+  The ID of the quiz whose questions you want to retrieve.
+</ParamField>
+
+```bash
+curl http://localhost:8000/quizzes/1/questions
+```
+
+### Response
+
+Returns an array of `QuestionResponse` objects.
+
+```json
+[
+  {
+    "id": 1,
+    "question_text": "What is the result of 2 + 2?",
+    "correct_answer": "4"
+  },
+  {
+    "id": 2,
+    "question_text": "Which symbol represents logical AND?",
+    "correct_answer": "∧"
+  }
+]
+```
+
+<ResponseField name="id" type="integer" required>
+  Auto-incremented primary key for the question record.
+</ResponseField>
+
+<ResponseField name="question_text" type="string" required>
+  The text of the question presented to the learner.
+</ResponseField>
+
+<ResponseField name="correct_answer" type="string" required>
+  The expected correct answer for the question.
+</ResponseField>
+
+---
+
+## POST /quizzes/{quiz_id}/questions
+
+Creates a new question in the specified quiz. All parameters except `quiz_id` are passed as query parameters.
+
+### Path parameters
+
+<ParamField path="quiz_id" type="integer" required>
+  The ID of the quiz to add the question to.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="question_text" type="string" required>
+  The full text of the question.
+</ParamField>
+
+<ParamField query="correct_answer" type="string" required>
+  The correct answer to the question.
+</ParamField>
+
+<ParamField query="difficulty" type="string" required>
+  Difficulty level for the question (e.g., `"easy"`, `"medium"`, `"hard"`). Stored in the database but not returned in the response.
+</ParamField>
+
+```bash
+curl -X POST "http://localhost:8000/quizzes/1/questions?question_text=What%20is%202%2B2&correct_answer=4&difficulty=easy"
+```
+
+### Response
+
+Returns the created `QuestionResponse` object.
+
+```json
+{
+  "id": 3,
+  "question_text": "What is 2+2",
+  "correct_answer": "4"
+}
+```
+
+<ResponseField name="id" type="integer" required>
+  Auto-assigned primary key for the newly created question.
+</ResponseField>
+
+<ResponseField name="question_text" type="string" required>
+  Question text provided in the request.
+</ResponseField>
+
+<ResponseField name="correct_answer" type="string" required>
+  Correct answer provided in the request.
+</ResponseField>
+
+<Note>
+  The `difficulty` parameter is stored in the `questions` table but is not included in `QuestionResponse`. It is available in the database for future filtering or display features.
+</Note>

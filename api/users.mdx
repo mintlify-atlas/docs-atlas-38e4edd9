@@ -1,0 +1,93 @@
+---
+title: "Users API — GET /users and POST /users"
+description: "Reference for GET /users and POST /users: retrieve all user accounts or create a new one, with id, name, and email in every response."
+---
+
+The Users API provides two endpoints for managing LogiMath accounts. You can retrieve a list of all registered users or create a new user by supplying a name and email as query parameters. The `password_hash` field is persisted in the database for authentication purposes but is deliberately excluded from all API responses — only `id`, `name`, and `email` are returned.
+
+---
+
+## GET /users
+
+Returns all users registered in the LogiMath database.
+
+```bash
+curl http://localhost:8000/users
+```
+
+### Response
+
+Returns an array of `UserResponse` objects.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Alice Mora",
+    "email": "alice@example.com"
+  },
+  {
+    "id": 2,
+    "name": "Bob Liang",
+    "email": "bob@example.com"
+  }
+]
+```
+
+<ResponseField name="id" type="integer" required>
+  Auto-incremented primary key for the user record.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Display name of the user.
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  Email address of the user. Unique across all accounts.
+</ResponseField>
+
+---
+
+## POST /users
+
+Creates a new user account. Both parameters are passed as query parameters in the request URL.
+
+<ParamField query="name" type="string" required>
+  Full name of the new user.
+</ParamField>
+
+<ParamField query="email" type="string" required>
+  Email address for the new account. Must be unique — the database enforces a unique constraint on this column.
+</ParamField>
+
+```bash
+curl -X POST "http://localhost:8000/users?name=Alice%20Mora&email=alice%40example.com"
+```
+
+### Response
+
+Returns the created `UserResponse` object.
+
+```json
+{
+  "id": 1,
+  "name": "Alice Mora",
+  "email": "alice@example.com"
+}
+```
+
+<ResponseField name="id" type="integer" required>
+  Auto-assigned primary key for the newly created user.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Name provided in the request.
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  Email address provided in the request.
+</ResponseField>
+
+<Note>
+  Although the database stores a `password_hash` column on the `users` table, it is not accepted as a parameter by this endpoint and is not returned in any response. The `UserResponse` Pydantic model intentionally omits it.
+</Note>

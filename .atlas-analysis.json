@@ -1,0 +1,65 @@
+{
+  "projectType": "saas",
+  "projectName": "LogiMath",
+  "projectDescription": "An educational platform for students covering logic, mathematics, physics, chemistry, and programming, with interactive quizzes and progress tracking.",
+  "theme": "almond",
+  "primaryColor": "#1c63ec",
+  "lightColor": "#89b5d6",
+  "darkColor": "#1346b9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "prerequisites"]
+          },
+          {
+            "group": "Deployment",
+            "pages": ["deployment/docker", "deployment/render", "deployment/environment-variables"]
+          },
+          {
+            "group": "Architecture",
+            "pages": ["architecture/overview", "architecture/backend", "architecture/frontend", "architecture/database"]
+          },
+          {
+            "group": "Development",
+            "pages": ["development/local-setup", "development/team-workflow", "development/troubleshooting"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api/overview"]
+          },
+          {
+            "group": "Endpoints",
+            "pages": ["api/users", "api/quizzes", "api/questions"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Interactive quizzes across logic, mathematics, physics, chemistry, and programming subjects",
+    "FastAPI backend with PostgreSQL for persistent data storage",
+    "Flet-based Python desktop/mobile frontend with multi-screen navigation",
+    "Docker Compose orchestration for backend and database services",
+    "User registration and profile management",
+    "Quiz scoring and progress tracking (UserScore model)",
+    "Deploy-ready configuration for Render.com",
+    "CORS-enabled REST API with Swagger/ReDoc auto-documentation"
+  ],
+  "publicApiSurface": [
+    "GET / — Health check",
+    "GET /users — List all users",
+    "POST /users — Create a new user",
+    "GET /quizzes/{quiz_id}/questions — Get questions for a quiz",
+    "POST /quizzes/{quiz_id}/questions — Create a question in a quiz",
+    "GET /quizzes — List all quizzes (frontend service call)"
+  ]
+}

@@ -1,0 +1,61 @@
+---
+title: "LogiMath REST API — complete overview"
+description: "Explore the LogiMath FastAPI backend running at http://localhost:8000, with auto-generated Swagger UI, CORS open to all origins, and three endpoint groups."
+---
+
+The LogiMath backend is a [FastAPI](https://fastapi.tiangolo.com/) application served at `http://localhost:8000`. It exposes endpoints for managing users and quiz questions, and automatically generates interactive API documentation via Swagger UI and ReDoc. The server accepts requests from any origin and is designed to run alongside the LogiMath frontend during local development.
+
+## Base URL
+
+```
+http://localhost:8000
+```
+
+## Health check
+
+Send a `GET` request to `/` to verify the server is running.
+
+```bash
+curl http://localhost:8000/
+```
+
+```json
+{"message": "LogiMath API running! 🚀"}
+```
+
+<Tip>
+  The health check route also accepts `HEAD` requests, which is useful for uptime monitors that prefer not to download a response body.
+</Tip>
+
+## Interactive documentation
+
+FastAPI generates two interactive documentation UIs automatically:
+
+| Interface | URL |
+|-----------|-----|
+| Swagger UI | `http://localhost:8000/docs` |
+| ReDoc | `http://localhost:8000/redoc` |
+
+Both UIs reflect the live API and allow you to execute requests directly from the browser without any additional tooling.
+
+## CORS policy
+
+The server is configured with `allow_origins=["*"]`, which means requests from **any origin** are accepted. This is intentional for local development but should be restricted to known origins before deploying to a production environment.
+
+<Warning>
+  `allow_origins=["*"]` with `allow_credentials=True` can cause browsers to reject requests. Restrict origins to specific domains before deploying to production.
+</Warning>
+
+## Endpoint groups
+
+<CardGroup cols={2}>
+  <Card title="Users" icon="user" href="/api/users">
+    Create and retrieve user accounts. Returns id, name, and email — password hash is never exposed.
+  </Card>
+  <Card title="Quizzes" icon="book-open" href="/api/quizzes">
+    Quiz data model reference and notes on the current implementation status of quiz list endpoints.
+  </Card>
+  <Card title="Questions" icon="circle-question" href="/api/questions">
+    List and create questions scoped to a specific quiz by quiz ID.
+  </Card>
+</CardGroup>
